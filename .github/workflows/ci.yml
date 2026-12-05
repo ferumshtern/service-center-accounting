@@ -27,3 +27,6 @@ jobs:
 
     - name: Run unit tests
       run: dotnet test --no-build --verbosity normal
+
+    - name: Run web page tests
+      run: node --test tests/web/api.test.js
