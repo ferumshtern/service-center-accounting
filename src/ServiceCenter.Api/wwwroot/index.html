@@ -73,6 +73,16 @@
                         <ul id="deviceHistoryList" class="list-group list-group-flush small"></ul>
                     </div>
                 </div>
+
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-secondary text-white fw-bold d-flex justify-content-between align-items-center">
+                        S3: Зведення для керівника
+                        <button type="button" class="btn btn-light btn-sm" onclick="loadSummary()">Оновити</button>
+                    </div>
+                    <div class="card-body">
+                        <ul id="summaryList" class="list-group list-group-flush small"></ul>
+                    </div>
+                </div>
             </div>
 
             <!-- Права колонка: UC-04 Таблиця замовлень + Картка замовлення (UC-02, UC-03) -->
@@ -336,6 +346,16 @@ document.getElementById('warrantyForm').addEventListener('submit', async (e) => 
     await selectOrder(data.id);
 });
 
+async function loadSummary() {
+    const { data: s } = await api.getSummary();
+    document.getElementById('summaryList').innerHTML =
+        Object.entries(s.byStatus).map(([status, count]) => `
+            <li class="list-group-item d-flex justify-content-between"><span>${status}</span><strong>${count}</strong></li>
+        `).join('') + `
+        <li class="list-group-item d-flex justify-content-between"><span>Усього замовлень</span><strong>${s.totalOrders}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Виручка за виданими</span><strong class="text-success">${s.issuedRevenue} грн</strong></li>`;
+}
+
 async function changeStatus(newStatus) {
     if (!selectedOrderId) return;
     const { ok, data } = await api.changeStatus(selectedOrderId, newStatus);
@@ -349,6 +369,7 @@ async function changeStatus(newStatus) {
 }
 
 loadEngineers();
-loadOrders();</script>
+loadOrders();
+loadSummary();</script>
 </body>
 </html>

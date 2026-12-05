@@ -27,7 +27,9 @@ const api = (() => {
         changeStatus: (orderId, newStatus) => send('PATCH', `/api/orders/${orderId}/status`, { newStatus }),
         getDeviceHistory: (serialNumber) => send('GET', `/api/devices/${encodeURIComponent(serialNumber)}/orders`),
         createWarrantyClaim: (orderId, issueDescription) =>
-            send('POST', `/api/orders/${orderId}/warranty-claims`, { issueDescription })
+            send('POST', `/api/orders/${orderId}/warranty-claims`, { issueDescription }),
+        // Спринт S3: зведення для керівника.
+        getSummary: () => send('GET', '/api/orders/summary')
     };
 })();
 
