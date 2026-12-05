@@ -91,9 +91,10 @@
                                 <option value="Issued">Видано (Issued)</option>
                             </select>
                             <button class="btn btn-outline-secondary btn-sm" onclick="loadOrders()">Знайти</button>
+                            <button type="button" id="toggleOrdersBtn" class="btn btn-outline-secondary btn-sm text-nowrap" onclick="toggleOrders()">Згорнути</button>
                         </div>
                     </div>
-                    <div class="card-body p-0">
+                    <div class="card-body p-0" id="ordersBody">
                         <div class="table-responsive">
                             <table class="table table-hover table-sm mb-0 align-middle">
                                 <thead class="table-light">
@@ -230,6 +231,13 @@ async function loadOrders() {
             <td><button class="btn btn-sm btn-primary" onclick="selectOrder(${o.id})">Картка</button></td>
         </tr>
     `).join('');
+}
+
+// Згортання переліку замовлень
+function toggleOrders() {
+    const body = document.getElementById('ordersBody');
+    const hidden = body.hidden = !body.hidden;
+    document.getElementById('toggleOrdersBtn').textContent = hidden ? 'Розгорнути' : 'Згорнути';
 }
 
 async function selectOrder(id) {
