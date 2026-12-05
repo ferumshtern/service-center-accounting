@@ -190,6 +190,7 @@
         </div>
     </div>
 
+    <script src="js/api.js"></script>
     <script>let selectedOrderId = null;
 
 function showAlert(message, isError = true) {
@@ -201,25 +202,19 @@ function showAlert(message, isError = true) {
 }
 
 async function loadEngineers() {
-    const res = await fetch('/api/engineers');
-    const data = await res.json();
+    const { data } = await api.getEngineers();
     const sel = document.getElementById('engineerId');
     sel.innerHTML = data.map(e => `<option value="${e.id}">${e.fullName} (${e.specialization})</option>`).join('');
 }
 
 async function loadOrders() {
-    const status = document.getElementById('filterStatus').value;
-    const num = document.getElementById('searchNumber').value;
-    const params = new URLSearchParams();
-    if (status) params.append('status', status);
-    if (num) params.append('orderNumber', num);
-    const phone = document.getElementById('searchPhone').value.trim();
-    if (phone) params.append('phone', phone);
-
-    const res = await fetch(`/api/orders?${params.toString()}`);
-    const orders = await res.json();
+    const { ok, data: orders } = await api.getOrders({
+        status: document.getElementById('filterStatus').value,
+        orderNumber: document.getElementById('searchNumber').value,
+        phone: document.getElementById('searchPhone').value.trim()
+    });
     const tbody = document.getElementById('ordersTableBody');
-    if (!res.ok) {
+    if (!ok) {
         showAlert(`${orders.code}: ${orders.message}`, true);
         return;
     }
@@ -239,9 +234,8 @@ async function loadOrders() {
 
 async function selectOrder(id) {
     selectedOrderId = id;
-    const res = await fetch(`/api/orders/${id}`);
-    if (!res.ok) return;
-    const o = await res.json();
+    const { ok, data: o } = await api.getOrder(id);
+    if (!ok) return;
 
     document.getElementById('orderCard').classList.remove('d-none');
     document.getElementById('cardTitle').textContent = `Електронна квитанція замовлення ${o.orderNumber}`;
@@ -272,13 +266,8 @@ document.getElementById('createOrderForm').addEventListener('submit', async (e) 
         issueDescription: document.getElementById('issueDescription').value,
         engineerId: parseInt(document.getElementById('engineerId').value)
     };
-    const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await api.createOrder(payload);
+    if (!ok) {
         showAlert(`Помилка (${data.code}): ${data.message}`, true);
         return;
     }
@@ -297,13 +286,8 @@ document.getElementById('addItemForm').addEventListener('submit', async (e) => {
         quantity: parseInt(document.getElementById('itemQty').value),
         unitPrice: parseFloat(document.getElementById('itemPrice').value)
     };
-    const res = await fetch(`/api/orders/${selectedOrderId}/items`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await api.addRepairItem(selectedOrderId, payload);
+    if (!ok) {
         showAlert(`Відмова (${data.code}): ${data.message}`, true);
         return;
     }
@@ -316,9 +300,8 @@ document.getElementById('deviceHistoryForm').addEventListener('submit', async (e
     e.preventDefault();
     const serial = document.getElementById('historySerial').value.trim();
     const list = document.getElementById('deviceHistoryList');
-    const res = await fetch(`/api/devices/${encodeURIComponent(serial)}/orders`);
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await api.getDeviceHistory(serial);
+    if (!ok) {
         list.innerHTML = `<li class="list-group-item text-muted">${data.message}</li>`;
         return;
     }
@@ -334,13 +317,8 @@ document.getElementById('deviceHistoryForm').addEventListener('submit', async (e
 document.getElementById('warrantyForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!selectedOrderId) return;
-    const res = await fetch(`/api/orders/${selectedOrderId}/warranty-claims`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ issueDescription: document.getElementById('warrantyIssue').value })
-    });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await api.createWarrantyClaim(selectedOrderId, document.getElementById('warrantyIssue').value);
+    if (!ok) {
         showAlert(`Відмова (${data.code}): ${data.message}`, true);
         return;
     }
@@ -352,13 +330,8 @@ document.getElementById('warrantyForm').addEventListener('submit', async (e) => 
 
 async function changeStatus(newStatus) {
     if (!selectedOrderId) return;
-    const res = await fetch(`/api/orders/${selectedOrderId}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newStatus })
-    });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await api.changeStatus(selectedOrderId, newStatus);
+    if (!ok) {
         showAlert(`Відмова (${data.code}): ${data.message}`, true);
         return;
     }

@@ -118,6 +118,55 @@ classDiagram
 
 Маршрути `Program.cs` (Minimal API) викликають методи `ServiceStore` і перетворюють код відмови на HTTP-відповідь через `ApiErrors`. Ці виклики для кожного сценарію показано на діаграмах послідовності в `docs/models/sequences/` ([UC-01](models/sequences/UC-01.md), [UC-02](models/sequences/UC-02.md), [UC-03](models/sequences/UC-03.md), [UC-04](models/sequences/UC-04.md)).
 
+### Вебсторінка після спринту S3 (шаблон «Фасад»)
+
+До S3 скрипт `wwwroot/index.html` у восьми місцях сам викликав `fetch`: формував маршрути, HTTP-метод, заголовок і JSON-тіло. У S3 ці знання перенесено у фасад `wwwroot/js/api.js`: функції сторінки викликають його операції й лише оновлюють розмітку. Запити, їхній порядок і повідомлення сторінки не змінилися. План і результати — [`sprints/s3.md`](sprints/s3.md).
+
+```mermaid
+classDiagram
+    direction LR
+
+    class IndexPage {
+        <<скрипт index.html>>
+        -int selectedOrderId
+        -loadEngineers()
+        -loadOrders()
+        -selectOrder(id)
+        -changeStatus(newStatus)
+        -showAlert(message, isError)
+    }
+
+    class api {
+        <<js/api.js>>
+        -send(method, path, payload) Promise~ApiResult~
+        +getEngineers() Promise~ApiResult~
+        +getOrders(filters) Promise~ApiResult~
+        +getOrder(orderId) Promise~ApiResult~
+        +createOrder(order) Promise~ApiResult~
+        +addRepairItem(orderId, item) Promise~ApiResult~
+        +changeStatus(orderId, newStatus) Promise~ApiResult~
+        +getDeviceHistory(serialNumber) Promise~ApiResult~
+        +createWarrantyClaim(orderId, issueDescription) Promise~ApiResult~
+    }
+
+    class ApiResult {
+        <<об'єкт відповіді>>
+        +bool ok
+        +object data
+    }
+
+    class fetch {
+        <<Fetch API браузера>>
+    }
+
+    IndexPage ..> api : викликає операції
+    IndexPage ..> ApiResult : читає ok і data
+    api ..> fetch : надсилає запити
+    api ..> ApiResult : повертає
+```
+
+Обробники форм (реєстрація, позиція ремонту, історія пристрою, гарантійне звернення) належать до `IndexPage` і так само викликають лише операції `api`.
+
 ---
 
 ## 2. Порівняння проєктної моделі (ЛР №3) та фактичної реалізації (ЛР №4)
