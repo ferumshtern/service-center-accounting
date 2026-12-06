@@ -1,10 +1,11 @@
 // Спринт S3: характеризаційні тести фасаду вебсторінки.
-// Очікування взято із запитів, які index.html надсилав до рефакторингу (метод, адреса, заголовок, тіло JSON)
+// Очікування взято із запитів, які index.html надсилав до рефакторингу (метод, адреса, заголовок, тіло JSON).
+// Запуск: node --test tests/web/api.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const api = require('../../src/ServiceCenter.Api/wwwroot/js/api.js');
 
-// Замінник fetch: запам'ятовує запит сторінки й повертає підготовлену відповідь
+// Замінник fetch: запам'ятовує запит сторінки й повертає підготовлену відповідь.
 function fakeFetch(status = 200, body = []) {
     const requests = [];
     globalThis.fetch = async (url, options) => {
@@ -96,4 +97,18 @@ test('getEngineers, getOrder і getDeviceHistory надсилають GET без
         'GET /api/devices/SN%201%2F2/orders'
     ]);
     assert.ok(requests.every(r => r.body === undefined));
+});
+
+// Спринт S3: зведення для керівника.
+test('getSummary надсилає GET /api/orders/summary і повертає зведення', async () => {
+    const summary = { totalOrders: 3, byStatus: { Accepted: 1, InProgress: 0, Ready: 0, Issued: 2 }, issuedRevenue: 9700 };
+    const requests = fakeFetch(200, summary);
+
+    const { ok, data } = await api.getSummary();
+
+    assert.equal(requests[0].method, 'GET');
+    assert.equal(requests[0].url, '/api/orders/summary');
+    assert.equal(requests[0].body, undefined);
+    assert.equal(ok, true);
+    assert.deepEqual(data, summary);
 });

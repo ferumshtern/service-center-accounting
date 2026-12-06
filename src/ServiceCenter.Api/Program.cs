@@ -57,6 +57,13 @@ app.MapGet("/api/orders", (string? status, string? orderNumber, string? phone, I
     return success ? Results.Ok(orders) : ApiErrors.Result(errorCode!);
 });
 
+// Спринт S3: зведення для керівника — кількість замовлень за статусами та виручка за виданими
+app.MapGet("/api/orders/summary", (IOrderRepository store) =>
+{
+    var (_, _, orders) = store.GetOrders(null, null);
+    return Results.Ok(OrderSummaryCalculator.Build(orders!));
+});
+
 // Отримання картки замовлення / електронної квитанції за ID (FR-05, AC-05)
 app.MapGet("/api/orders/{id:int}", (int id, IOrderRepository store) =>
 {

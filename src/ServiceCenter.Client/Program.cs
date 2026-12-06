@@ -213,5 +213,9 @@ Console.WriteLine("--- 18. S2: Пошук замовлень за телефон
 await SendAsync(HttpMethod.Get, "/api/orders?phone=501234567");
 await SendAsync(HttpMethod.Get, "/api/orders?phone=111111111");
 
+// 19. S3: зведення для керівника — кількість замовлень за статусами та виручка за виданими
+Console.WriteLine("--- 19. S3: Зведення для керівника ---");
+await SendAsync(HttpMethod.Get, "/api/orders/summary");
+
 Console.WriteLine($"Для перевірки після перезапуску сервера: dotnet run --project src/ServiceCenter.Client -- history {serial}");
 Console.WriteLine($"Гарантійне замовлення в історії пристрою: dotnet run --project src/ServiceCenter.Client -- history {serial2}");
