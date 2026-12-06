@@ -163,10 +163,7 @@ public sealed class InMemoryOrderRepository : IOrderRepository
             }
 
             if (!string.IsNullOrWhiteSpace(phone))
-            {
-                var phoneTerm = phone.Trim();
-                query = query.Where(o => _clients.Single(c => c.Id == o.ClientId).Phone.Contains(phoneTerm));
-            }
+                query = query.Where(o => OrderRequestRules.PhoneMatches(_clients.Single(c => c.Id == o.ClientId).Phone, phone));
 
             var result = query.OrderBy(o => o.Id).Select(MapToReceiptDto).ToArray();
             return (true, null, result);

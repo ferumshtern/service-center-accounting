@@ -169,4 +169,22 @@ public sealed class InMemoryOrderRepositoryTests
         Assert.Equal(2, found!.Count);
         Assert.Empty(none!);
     }
+
+    // Регресійний тест дефекту, замовлення клієнта знаходиться за номером телефону
+    // незалежно від того, як номер записано під час реєстрації і як його введено в пошук
+    [Theory]
+    [InlineData("+380671234567", "067 123 45 67")]
+    [InlineData("067 765-43-21", "0677654321")]
+    [InlineData("+38 (050) 111-22-33", "0501112233")]
+    [InlineData("067 765-43-21", "+380 67 765 43 21")]
+    public void GetOrders_PhoneInDifferentFormat_FindsClientOrder(string registeredPhone, string searchPhone)
+    {
+        var store = new InMemoryOrderRepository();
+        store.CreateOrder(ValidOrderRequest("SN-PHONE-FMT") with { ClientPhone = registeredPhone });
+
+        var (success, _, found) = store.GetOrders(null, null, searchPhone);
+
+        Assert.True(success);
+        Assert.Single(found!);
+    }
 }

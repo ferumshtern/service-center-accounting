@@ -147,10 +147,17 @@ public sealed class SqliteOrderRepository : IOrderRepository
             query = query.Where(o => EF.Functions.Like(o.OrderNumber, pattern));
         }
 
+        // Номери в базі записані в довільному форматі, тому збіг за цифрами (PhoneMatches) обчислюється в C#,
+        // а до запиту замовлень передаються лише ідентифікатори знайдених клієнтів.
         if (!string.IsNullOrWhiteSpace(phone))
         {
-            var phoneTerm = phone.Trim();
-            query = query.Where(o => _db.Clients.Any(c => c.Id == o.ClientId && c.Phone.Contains(phoneTerm)));
+            var clientIds = _db.Clients.AsNoTracking()
+                .Select(c => new { c.Id, c.Phone })
+                .AsEnumerable()
+                .Where(c => OrderRequestRules.PhoneMatches(c.Phone, phone))
+                .Select(c => c.Id)
+                .ToList();
+            query = query.Where(o => clientIds.Contains(o.ClientId));
         }
 
         var orders = query.OrderBy(o => o.Id).ToList();
