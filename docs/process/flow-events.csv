@@ -1,0 +1,19 @@
+час,картка,попередній стан,новий стан,відповідальний,доказ
+2026-12-06 13:47:34,#28 Дефект: пошук за телефоном,—,Todo,автоматизація GitHub (створення картки),https://github.com/ferumshtern/service-center-accounting/issues/28
+2026-12-06 13:48:28,#29 Правила потоку і дошка Канбан,—,Todo,автоматизація GitHub (створення картки),https://github.com/ferumshtern/service-center-accounting/issues/29
+2026-12-06 13:49:59,#30 Регресійний тест дефекту,—,Todo,автоматизація GitHub (створення картки),https://github.com/ferumshtern/service-center-accounting/issues/30
+2026-12-06 13:51:02,#31 Перевірка виправлення,—,Todo,автоматизація GitHub (створення картки),https://github.com/ferumshtern/service-center-accounting/issues/31
+2026-12-06 13:51:42,#32 Інтеграція: CI і покриття,—,Todo,автоматизація GitHub (створення картки),https://github.com/ferumshtern/service-center-accounting/issues/32
+2026-12-06 14:28:21,#29 Правила потоку і дошка Канбан,Todo,In Progress,автоматизація GitHub,https://github.com/ferumshtern/service-center-accounting/issues/29
+2026-12-06 14:31:52,#29 Правила потоку і дошка Канбан,In Progress,Done,автоматизація GitHub (злиття PR #33),https://github.com/ferumshtern/service-center-accounting/pull/33
+2026-12-06 16:37:35,#31 Перевірка виправлення,Todo,In Progress,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/issues/31
+2026-12-06 16:37:46,#30 Регресійний тест дефекту,Todo,In Progress,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/issues/30
+2026-12-06 16:52:08,#28 Дефект: пошук за телефоном,Todo,In Progress,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/issues/28
+2026-12-06 16:52:14,#31 Перевірка виправлення,In Progress,Todo,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/issues/31
+2026-12-06 16:53:20,#31 Перевірка виправлення,Todo,In Progress,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/issues/31
+2026-12-06 17:40:58,#28 Дефект: пошук за телефоном,In Progress,Review,Лавренюк Серафим,https://github.com/ferumshtern/service-center-accounting/pull/34
+2026-12-06 17:50:20,#31 Перевірка виправлення,In Progress,Review,Головань Євгенія,https://github.com/ferumshtern/service-center-accounting/issues/31
+2026-12-06 17:56:03,#28 Дефект: пошук за телефоном,Review,Done,автоматизація GitHub (злиття PR #34),https://github.com/ferumshtern/service-center-accounting/pull/34
+2026-12-06 17:56:04,#31 Перевірка виправлення,Review,Done,автоматизація GitHub (злиття PR #34),https://github.com/ferumshtern/service-center-accounting/pull/34
+2026-12-06 17:56:05,#30 Регресійний тест дефекту,In Progress,Done,автоматизація GitHub (злиття PR #34),https://github.com/ferumshtern/service-center-accounting/pull/34
+2026-12-06 18:16:50,#32 Інтеграція: CI і покриття,Todo,In Progress,Головань Євгенія,https://github.com/ferumshtern/service-center-accounting/issues/32
