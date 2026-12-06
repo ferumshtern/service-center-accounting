@@ -20,6 +20,24 @@ public static class OrderRequestRules
         return missingFields.Count > 0 ? $"Пропущено: {string.Join(", ", missingFields)}." : null;
     }
 
+    // Історія #8 (ЛР8, виправлення дефекту): номер клієнта знаходиться за введеним номером або його фрагментом.
+    // Порівнюються лише цифри
+    public static bool PhoneMatches(string clientPhone, string searchPhone)
+    {
+        var search = Digits(searchPhone);
+        if (search.Length == 0)
+            return false;
+
+        var client = Digits(clientPhone);
+        return client.Contains(search, StringComparison.Ordinal)
+            || Local(client).Contains(Local(search), StringComparison.Ordinal);
+    }
+
+    private static string Digits(string value) => new(value.Where(char.IsDigit).ToArray());
+
+    private static string Local(string digits) =>
+        digits.Length == 12 && digits.StartsWith("380", StringComparison.Ordinal) ? digits[2..] : digits;
+
     // Приймається лише назва статусу (Accepted, InProgress, Ready, Issued) без урахування регістру.
     public static bool TryParseStatus(string? value, out OrderStatus status)
     {
