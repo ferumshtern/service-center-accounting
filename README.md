@@ -8,7 +8,9 @@
 
 * **Головань Євгенія** — фіксація діагностики, додавання робіт/деталей з автопідрахунком вартості (`UC-02`), контроль переходів станів та видача замовлення (`UC-03`).
 
-## Реалізовані можливості випуску v2.0.0
+## Реалізовані можливості випуску v2.1.0
+
+Версія **v2.1.0** — стабілізаційний випуск на основі v2.0.0: нових можливостей немає; виправлено пошук за телефоном у різних форматах запису (ЛР №8) і додано перевірку цілісності таблиці стилів Bootstrap (ЛР №9). Зміни й відомі обмеження — у [примітках до випуску](docs/release-notes-v2.1.0.md).
 
 * **`UC-01` (`POST /api/orders`):** реєстрація клієнта, пристрою та заявки на ремонт із призначенням інженера та блокуванням дублікатів активних серійних номерів (`409 duplicate_active_order`).
 
@@ -39,7 +41,7 @@
 
 ## Інструкція зі складання, тестування та запуску з вихідного коду
 
-Інструкція стосується поточної версії **v2.0.0** (спринти S1–S3, база SQLite). Для `v2.0.0` готовий пакет не збирається: збирання й запуск — з вихідного коду за кроками нижче.
+Інструкція стосується поточної версії **v2.1.0** (спринти S1–S3, база SQLite) і призначена для розробників. Запуск із готового пакета без вихідного коду — у розділі [«Запуск із пакета випуску v2.1.0»](#запуск-із-пакета-випуску-v210-servicecenter-210zip).
 
 1. **Складання рішення та запуск автоматичних тестів (`xUnit` і тести вебсторінки):**
 
@@ -89,6 +91,94 @@
    ```
 
    Адреса сервера за замовчуванням — `http://localhost:5080`; іншу можна задати змінною середовища `API_BASE_URL` (bash: `API_BASE_URL=http://localhost:5081 dotnet run --project src/ServiceCenter.Client`; PowerShell: `$env:API_BASE_URL="http://localhost:5081"; dotnet run --project src/ServiceCenter.Client`).
+
+## Складання пакета випуску v2.1.0 (`ServiceCenter-2.1.0.zip`)
+
+Пакет збирається з перевіреного коміту `2cf211b` (позначки `v2.1.0-rc.2` і `v2.1.0`) у чистій робочій копії. Тип пакета — із залежністю від середовища виконання .NET (як і `v1.0.0`); засіб створення бази `efbundle.exe` — автономний для Windows x64.
+
+```powershell
+git status
+git switch --detach v2.1.0-rc.2
+git rev-parse HEAD
+dotnet test ServiceCenter.sln -c Release
+dotnet publish src/ServiceCenter.Api/ServiceCenter.Api.csproj -c Release -p:Version=2.1.0 -o artifacts/ServiceCenter-2.1.0/server
+dotnet publish src/ServiceCenter.Client/ServiceCenter.Client.csproj -c Release -p:Version=2.1.0 -o artifacts/ServiceCenter-2.1.0/client
+dotnet tool restore
+dotnet ef migrations bundle --project src/ServiceCenter.Api --configuration Release --target-runtime win-x64 --self-contained --output artifacts/ServiceCenter-2.1.0/tools/efbundle.exe
+git switch main
+Copy-Item README.md artifacts/ServiceCenter-2.1.0/
+Compress-Archive -Path artifacts/ServiceCenter-2.1.0/* -DestinationPath artifacts/ServiceCenter-2.1.0.zip
+Get-FileHash -Path artifacts/ServiceCenter-2.1.0.zip -Algorithm SHA256
+```
+
+`git rev-parse HEAD` має показати `2cf211b…`. Бінарні файли зібрано з цього коміту; `README.md` (ця інструкція) береться з `main`, де після `2cf211b` змінювалася лише документація. Контрольну суму архіву записано в [примітках до випуску](docs/release-notes-v2.1.0.md) та у випуску GitHub **v2.1.0**.
+
+## Запуск із пакета випуску v2.1.0 (`ServiceCenter-2.1.0.zip`)
+
+**Версія:** `2.1.0` · **Коміт:** `2cf211b` (позначка `v2.1.0`) · **Контрольна сума SHA-256 архіву:** в описі випуску GitHub **v2.1.0** і в `docs/release-notes-v2.1.0.md` репозиторію.
+
+**Вимоги:**
+
+* Windows 10/11 x64 (засіб створення бази `tools\efbundle.exe` зібрано для Windows x64);
+* **ASP.NET Core Runtime 9.0** (у ньому є й .NET Runtime 9.0) — сторінка завантаження .NET 9.0 на dotnet.microsoft.com, розділ *ASP.NET Core Runtime*, Windows x64. Перевірка: `dotnet --list-runtimes` показує `Microsoft.AspNetCore.App 9.0.…` і `Microsoft.NETCore.App 9.0.…`. .NET SDK і вихідний код не потрібні;
+* вільний порт `5080`.
+
+**Налаштування:**
+
+| Параметр | Як задати | За замовчуванням |
+| :--- | :--- | :--- |
+| Файл бази даних | змінна `ConnectionStrings__ServiceCenter`, наприклад `Data Source=C:\ServiceCenter\data\servicecenter.db` | `%LOCALAPPDATA%\ServiceCenter\servicecenter.db` |
+| Адреса сервера (для сервера) | параметр `--urls` | — |
+| Адреса сервера (для клієнта) | змінна `API_BASE_URL` | `http://localhost:5080` |
+
+Файли програми й база зберігаються в окремих каталогах, щоб пакет можна було замінити, не видаляючи даних.
+
+**1. Розпакування й каталог даних** (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force C:\ServiceCenter\app, C:\ServiceCenter\data
+Expand-Archive ServiceCenter-2.1.0.zip -DestinationPath C:\ServiceCenter\app\ServiceCenter-2.1.0
+Get-FileHash ServiceCenter-2.1.0.zip -Algorithm SHA256
+```
+
+Значення `Get-FileHash` має збігатися з контрольною сумою з опису випуску GitHub **v2.1.0**.
+
+**2. Створення бази** (один раз для нового файла бази):
+
+```powershell
+C:\ServiceCenter\app\ServiceCenter-2.1.0\tools\efbundle.exe --connection "Data Source=C:\ServiceCenter\data\servicecenter.db"
+```
+
+Наприкінці має з'явитися `Done.`. Сервер не запускається з базою, до якої не застосовано міграції; у його повідомленні згадано `dotnet ef` — для пакета замість цього виконайте `efbundle.exe`.
+
+**3. Сервер** — перше вікно PowerShell. Запускати з каталогу `server`: там лежать `wwwroot` (вебінтерфейс) і `appsettings.json`.
+
+```powershell
+$env:ConnectionStrings__ServiceCenter = "Data Source=C:\ServiceCenter\data\servicecenter.db"
+cd C:\ServiceCenter\app\ServiceCenter-2.1.0\server
+dotnet ServiceCenter.Api.dll --urls http://localhost:5080
+```
+
+Сервер готовий, коли з'явиться `Now listening on: http://localhost:5080`. Вебінтерфейс — `http://localhost:5080`, стан сервера — `http://localhost:5080/health`.
+
+**4. Клієнт** — друге вікно PowerShell:
+
+```powershell
+$env:API_BASE_URL = "http://localhost:5080"
+dotnet C:\ServiceCenter\app\ServiceCenter-2.1.0\client\ServiceCenter.Client.dll
+```
+
+Клієнт виконує основний сценарій (кроки 1–19). Очікуваний результат: крок 1 — `HTTP 201`; відмови з кодами `409` (кроки 2, 5, 9, 16, 17), `400` (кроки 3, 7) і `404` (крок 13); решта запитів — `200` або `201`; жодного `500`. Наприкінці клієнт виводить серійні номери пристроїв; підказку `dotnet run --project …` для пакета замініть командою з кроку 5.
+
+**5. Збереження після перезапуску:** зупиніть сервер (`Ctrl+C`), запустіть знову (крок 3) і прочитайте історію пристрою з останнього прогону:
+
+```powershell
+dotnet C:\ServiceCenter\app\ServiceCenter-2.1.0\client\ServiceCenter.Client.dll history SN-IPH15-<номер з виводу клієнта>
+```
+
+Очікувано `HTTP 200` і замовлення цього пристрою.
+
+**Відомі обмеження:** дефекти #42 (підписи полів форм не пов'язані з полями) і #35 (немає інтеграційного тесту фільтра за телефоном для SQLite) неблокувальні; `efbundle.exe` — лише для Windows x64; повідомлення сервера й підказки клієнта згадують команди для вихідного коду (`dotnet ef`, `dotnet run`) — для пакета використовуйте команди з цього розділу. Повний перелік — у `docs/release-notes-v2.1.0.md` репозиторію та в описі випуску GitHub.
 
 > Розділи нижче стосуються випуску **v1.0.0** (зберігання в пам'яті, без бази даних).
 
